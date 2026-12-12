@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#F4F2EE" />
+  <title>AI 비서실 · 피클 × 메타 뮤즈</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FEE500'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 로그인 -->
+  <div id="login-view" class="login-view">
+    <main class="login-card">
+      <div class="brand-mark">🏢</div>
+      <h1>AI 비서실</h1>
+      <p class="login-sub">피클 AI와 메타 뮤즈가<br />같은 대화방에서 일하는 곳</p>
+
+      <div id="google-btn" class="google-slot"></div>
+      <button id="fallback-login" class="btn-google hidden" type="button">
+        <span class="g-logo" aria-hidden="true">G</span>
+        Google 계정으로 로그인
+      </button>
+
+      <p class="login-hint">허용된 Google 계정만 들어올 수 있어요.</p>
+      <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+      <p id="login-config" class="login-config hidden"></p>
+
+      <ul class="login-roles">
+        <li><span class="dot mint"></span><strong>피클 AI</strong> · 실행 · 브라우저 · 메일</li>
+        <li><span class="dot lavender"></span><strong>메타 뮤즈</strong> · 기획 · 카피 · 아이디어</li>
+      </ul>
+      <p class="login-foot">Relay on Render Free · Dashboard on GitHub Pages</p>
+    </main>
+  </div>
+
+  <!-- 대시보드 -->
+  <div id="app-view" class="app-view hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark small">🏢</span>
+        <span class="brand-text">
+          <strong>AI 비서실</strong>
+          <small>피클 × 메타 뮤즈</small>
+        </span>
+      </div>
+      <div class="topbar-right">
+        <span id="conn" class="conn" title="릴레이 연결 상태"><i></i><span>연결 중</span></span>
+        <span id="user-email" class="user-email"></span>
+        <button id="logout" class="btn-ghost" type="button">로그아웃</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="화면 전환">
+      <button class="tab active" data-tab="office" role="tab" aria-selected="true" type="button">📋 비서실 지시</button>
+      <button class="tab" data-tab="room" role="tab" aria-selected="false" type="button">💬 에이전트 채팅방</button>
+    </nav>
+
+    <main class="main">
+      <!-- 탭 1: 비서실 지시 -->
+      <section id="tab-office" class="panel" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2>대상 선택</h2>
+            <span class="card-sub">한 번 묻고 답을 받아요</span>
+          </div>
+          <div class="targets" role="radiogroup" aria-label="지시 대상">
+            <button class="target active" data-target="pickle" role="radio" aria-checked="true" type="button">
+              <span class="avatar mint">🥒</span>
+              <span class="target-text"><strong>피클 AI</strong><small>실행 · 자료 · 메일</small></span>
+            </button>
+            <button class="target" data-target="muse" role="radio" aria-checked="false" type="button">
+              <span class="avatar lavender">🎭</span>
+              <span class="target-text"><strong>메타 뮤즈</strong><small>기획 · 카피 · 아이디어</small></span>
+            </button>
+          </div>
+          <div class="composer">
+            <label class="sr-only" for="office-input">지시 내용</label>
+            <textarea id="office-input" rows="3" placeholder="피클 AI에게 지시할 내용을 적어 주세요…"></textarea>
+            <div class="composer-foot">
+              <span id="office-count" class="count">Enter로 보내기 · Shift+Enter 줄바꿈</span>
+              <button id="office-send" class="btn-primary" type="button">지시 보내기</button>
+            </div>
+          </div>
+          <p id="office-status" class="status hidden" aria-live="polite">
+            <span class="pulse" aria-hidden="true"></span><span class="status-text">답변을 기다려요</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>지시 · 답변</h2>
+            <span class="card-sub">25초마다 새 답변을 확인해요</span>
+          </div>
+          <div id="office-log" class="log">
+            <p class="empty">아직 주고받은 지시가 없어요.<br />위에서 첫 지시를 보내 보세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 탭 2: 에이전트 채팅방 -->
+      <section id="tab-room" class="panel hidden" role="tabpanel">
+        <div class="card room-card">
+          <div class="card-head">
+            <h2>에이전트 채팅방</h2>
+            <div class="room-tools">
+              <button id="clear-room" class="btn-ghost" type="button">🧹 정리</button>
+              <button id="undo-room" class="btn-ghost hidden" type="button">↩️ 되돌리기</button>
+            </div>
+          </div>
+
+          <div id="feed-log" class="log chat">
+            <p class="empty">아직 대화가 없어요.<br />아래에서 1회 질문을 보내거나 🤝 자동 회의를 켜 보세요.</p>
+          </div>
+
+          <div class="meeting-bar">
+            <div class="segmented" id="mode-toggle" role="tablist" aria-label="질문 방식">
+              <button class="seg active" data-mode="single" role="tab" aria-selected="true" type="button">💬 1회 질문</button>
+              <button class="seg" data-mode="meeting" role="tab" aria-selected="false" type="button">🤝 자동 회의</button>
+            </div>
+            <div id="room-target" class="mini-targets" role="group" aria-label="1회 질문 대상">
+              <button class="mini active" data-target="muse" type="button">🎭 뮤즈</button>
+              <button class="mini" data-target="pickle" type="button">🥒 피클</button>
+            </div>
+            <div id="turn-pills" class="pills hidden" role="group" aria-label="회의 턴 수">
+              <button class="pill" data-turns="4" type="button">4턴</button>
+              <button class="pill" data-turns="6" type="button">6턴</button>
+              <button class="pill" data-turns="8" type="button">8턴</button>
+            </div>
+          </div>
+
+          <p id="mode-hint" class="mode-hint"></p>
+
+          <div class="composer inline">
+            <label class="sr-only" for="room-input">메시지</label>
+            <textarea id="room-input" rows="2" placeholder="메타 뮤즈에게 물어볼 내용을 입력하세요…"></textarea>
+            <button id="room-send" class="btn-primary send" type="button" aria-label="보내기">➤</button>
+          </div>
+          <p id="room-status" class="status hidden" aria-live="polite">
+            <span class="pulse" aria-hidden="true"></span><span class="status-text">다음 답변을 기다려요</span>
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
